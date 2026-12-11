@@ -1,4 +1,4 @@
-# ESPHome Failsafe add-on (currently in testing, feedback welcome!)
+# ESPHome Failsafe add-on (work in progress, not tested yet: please don't install it on a real unit yet)
 # https://github.com/azimakhtar/MHI-AC-Ctrl-ESPHome-Failsafe
 # Copyright (c) 2026 Aziim, MIT License. Provided as-is; use at your own risk.
 # Turns the air conditioner OFF if the ESP stays cut off from

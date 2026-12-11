@@ -3,7 +3,11 @@
 **Never leave a unit running when nobody can reach it.**
 If your device loses its connection for too long, this add-on switches it off safely and restarts itself, so nothing is left running for days.
 
-It plugs straight into [ginkage/MHI-AC-Ctrl-ESPHome](https://github.com/ginkage/MHI-AC-Ctrl-ESPHome): add a few lines to your YAML and you're set. ✨
+It plugs straight into [ginkage/MHI-AC-Ctrl-ESPHome](https://github.com/ginkage/MHI-AC-Ctrl-ESPHome) with a few lines of YAML. ✨
+
+> 🚧 **Work in progress: not tested yet.**
+> This hasn't been tested on real hardware, so please don't install it on your own unit yet.
+> It's shared here to show the idea while it's being built. ⭐ Star or watch the repo to hear when it's ready.
 
 ## What it adds
 
@@ -57,7 +61,9 @@ climate:
 
 For a complete config, see [`examples/simple-with-failsafe.yaml`](examples/simple-with-failsafe.yaml).
 
-## How to test it
+## How it will be tested
+
+This is the test plan being used during development:
 
 1. For testing, set `check_interval: 1min` in your YAML, and set **Failsafe timeout** to 5 minutes in Home Assistant.
 2. Turn the AC on.
@@ -66,9 +72,9 @@ For a complete config, see [`examples/simple-with-failsafe.yaml`](examples/simpl
 5. Repeat, but reconnect before the 5 minutes are up. You should see `countdown cancelled`, and the unit stays on.
 6. Set `check_interval` back to `30min` when you are done.
 
-## Status 🧪
+## Status 🚧
 
-Currently in testing. If you try it, I'd love to hear how it goes: [open an issue](https://github.com/azimakhtar/MHI-AC-Ctrl-ESPHome-Failsafe/issues) with your results!
+Work in progress. The config passes ESPHome's validation, but it has **not been compiled or tested on a real unit yet**. Once it has been tested, this section will say so.
 
 ## Ideas / roadmap
 
