@@ -1,0 +1,120 @@
+# MHI-AC failsafe add-on (WORK IN PROGRESS)
+# UNDER TEST, NOT YET VERIFIED. Install and use at your own risk; no warranty.
+# For a proper setup use the original: https://github.com/ginkage/MHI-AC-Ctrl-ESPHome
+# Copyright (c) 2026 Aziim, MIT License.
+# Turns the air conditioner OFF if the ESP stays cut off from
+# WiFi / Home Assistant for too long, then restarts the ESP.
+#
+# Works with ginkage/MHI-AC-Ctrl-ESPHome. Nothing in that project is
+# copied or changed: this file only uses the standard ESPHome climate
+# entity that their component creates.
+#
+# How it works:
+#   1. Every `check_interval` (default 30 min) it checks the connection.
+#   2. If WiFi or Home Assistant is down, a countdown starts
+#      (default 60 min, adjustable in Home Assistant).
+#   3. If the connection comes back during the countdown, the countdown
+#      is cancelled and nothing else happens.
+#   4. If it is still offline when the countdown ends and the unit is on,
+#      the unit is switched OFF and the ESP restarts.
+#
+# Variables (set them where you include this package):
+#   climate_id        id of your MhiAcCtrl climate entity (required)
+#   check_interval    how often to check the connection (default 30min)
+#   failsafe_minutes  countdown before switching off (default 60)
+
+defaults:
+  check_interval: 30min
+  failsafe_minutes: "60"
+
+# Turn off ESPHome's own "restart after 15 min offline" so it can't
+# interrupt the countdown. The failsafe restarts the ESP itself once
+# it has switched the unit off.
+wifi:
+  reboot_timeout: 0s
+
+api:
+  reboot_timeout: 0s
+
+switch:
+  - platform: template
+    id: failsafe_enabled
+    name: "Failsafe auto-off"
+    icon: mdi:shield-power
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+number:
+  - platform: template
+    id: failsafe_timeout
+    name: "Failsafe timeout"
+    icon: mdi:timer-off-outline
+    unit_of_measurement: min
+    min_value: 5
+    max_value: 720
+    step: 5
+    initial_value: ${failsafe_minutes}
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+script:
+  - id: failsafe_countdown
+    mode: single
+    then:
+      - logger.log:
+          level: WARN
+          tag: failsafe
+          format: "Connection lost, countdown started (%d min)"
+          args: ['(int) id(failsafe_timeout).state']
+      # Wait for the connection to come back, at most for the timeout.
+      - wait_until:
+          condition:
+            and:
+              - wifi.connected:
+              - api.connected:
+          timeout: !lambda return (uint32_t) id(failsafe_timeout).state * 60 * 1000;
+      - if:
+          condition:
+            and:
+              - wifi.connected:
+              - api.connected:
+          then:
+            # Connection is back: cancel, do nothing else.
+            - logger.log:
+                tag: failsafe
+                format: "Connection back, countdown cancelled"
+          else:
+            - if:
+                condition:
+                  lambda: |-
+                    return id(failsafe_enabled).state
+                        && id(${climate_id}).mode != climate::CLIMATE_MODE_OFF;
+                then:
+                  - logger.log:
+                      level: WARN
+                      tag: failsafe
+                      format: "Still offline, turning the air conditioner OFF and restarting"
+                  - climate.control:
+                      id: ${climate_id}
+                      mode: "OFF"
+                  # Give the AC time to receive the OFF command.
+                  - delay: 10s
+                  - lambda: App.safe_reboot();
+
+interval:
+  - interval: ${check_interval}
+    then:
+      - if:
+          condition:
+            and:
+              - switch.is_on: failsafe_enabled
+              - not:
+                  and:
+                    - wifi.connected:
+                    - api.connected:
+              - not:
+                  script.is_running: failsafe_countdown
+          then:
+            - script.execute: failsafe_countdown
