@@ -1,7 +1,6 @@
-# MHI-AC failsafe add-on (WORK IN PROGRESS)
-# UNDER TEST, NOT YET VERIFIED. Install and use at your own risk; no warranty.
-# For a proper setup use the original: https://github.com/ginkage/MHI-AC-Ctrl-ESPHome
-# Copyright (c) 2026 Aziim, MIT License.
+# ESPHome Failsafe add-on (currently in testing, feedback welcome!)
+# https://github.com/azimakhtar/MHI-AC-Ctrl-ESPHome-Failsafe
+# Copyright (c) 2026 Aziim, MIT License. Provided as-is; use at your own risk.
 # Turns the air conditioner OFF if the ESP stays cut off from
 # WiFi / Home Assistant for too long, then restarts the ESP.
 #

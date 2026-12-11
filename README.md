@@ -1,19 +1,9 @@
-# MHI-AC-Ctrl-ESPHome — Failsafe add-on (work in progress)
+# ESPHome Failsafe Add-on 🛡️
 
-> [!WARNING]
-> **Work in progress: this software is under test and has not been verified yet.**
-> It has not been tested on a real air conditioner. You install and use it **entirely at your own risk**. It comes with no warranty, and the author is not responsible for any damage to your equipment or property.
-> If you try it, please report your results (good or bad) in the Issues so it can be verified.
+**Never leave a unit running when nobody can reach it.**
+If your device loses its connection for too long, this add-on switches it off safely and restarts itself, so nothing is left running for days.
 
-> [!IMPORTANT]
-> **Looking for a proper, stable setup? Use the original project instead:**
-> **[ginkage/MHI-AC-Ctrl-ESPHome](https://github.com/ginkage/MHI-AC-Ctrl-ESPHome)**, based on [absalom-muc/MHI-AC-Ctrl](https://github.com/absalom-muc/MHI-AC-Ctrl).
-> This repository is only an unofficial, experimental add-on. It is **not** affiliated with or endorsed by the original authors. Please don't ask them for support with this add-on.
-
-This is an **add-on** for [ginkage/MHI-AC-Ctrl-ESPHome](https://github.com/ginkage/MHI-AC-Ctrl-ESPHome).
-All the work of talking to the air conditioner is theirs. This repository **does not contain their component code** (only an example config based on theirs, credited below). Your config loads their component straight from their repository, and this add-on only adds extra behaviour on top.
-
-If you like this, please support the original authors (see the donation links in their README).
+It plugs straight into [ginkage/MHI-AC-Ctrl-ESPHome](https://github.com/ginkage/MHI-AC-Ctrl-ESPHome): add a few lines to your YAML and you're set. ✨
 
 ## What it adds
 
@@ -76,16 +66,27 @@ For a complete config, see [`examples/simple-with-failsafe.yaml`](examples/simpl
 5. Repeat, but reconnect before the 5 minutes are up. You should see `countdown cancelled`, and the unit stays on.
 6. Set `check_interval` back to `30min` when you are done.
 
+## Status 🧪
+
+Currently in testing. If you try it, I'd love to hear how it goes: [open an issue](https://github.com/azimakhtar/MHI-AC-Ctrl-ESPHome-Failsafe/issues) with your results!
+
 ## Ideas / roadmap
 
 - [ ] Optional "internet reachable" check (for example an HTTP request to a known URL)
 - [ ] Optional "turn back on when the connection returns"
 - [ ] Maximum runtime limit even while online
 
-## Credits & license
+## Built on 🙌
+
+Built on top of the brilliant work by:
 
 - [absalom-muc/MHI-AC-Ctrl](https://github.com/absalom-muc/MHI-AC-Ctrl): protocol and core code
 - [ginkage/MHI-AC-Ctrl-ESPHome](https://github.com/ginkage/MHI-AC-Ctrl-ESPHome): ESPHome component
 
-This add-on is MIT licensed (Copyright (c) 2026 Aziim), the same as the projects it builds on.
-The example config is based on ginkage's `simple.yaml` (MIT, Copyright (c) 2019 absalom-muc). See [LICENSE](LICENSE).
+For the full controller, head to their repo, and if you like it, show them some love via the donation links in their README. Your config loads their component straight from their repository; this add-on just adds the failsafe on top. It's an independent add-on, so please send questions about the failsafe here rather than to them.
+
+## License
+
+MIT, Copyright (c) 2026 Aziim. The example config is based on ginkage's `simple.yaml` (MIT, Copyright (c) 2019 absalom-muc). See [LICENSE](LICENSE).
+
+Provided as-is under the MIT licence; use at your own risk.
